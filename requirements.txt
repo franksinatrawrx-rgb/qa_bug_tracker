@@ -1,0 +1,9 @@
+
+fastapi
+uvicorn
+pydantic
+pwdlib[argon2]
+PyJWT
+requests
+pytest
+allure-pytest
