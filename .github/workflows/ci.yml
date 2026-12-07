@@ -8,5 +8,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
       - name: First step
         run: echo "Hello, CI/CD!"
+      - name: Show project files
+        run: ls -la
