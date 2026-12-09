@@ -7,12 +7,14 @@ BASE_URL = "http://127.0.0.1:8000"
 @pytest.mark.smoke
 @pytest.mark.regression
 @pytest.mark.auth
-def test_login_success():
+def test_login_success(registered_user):
+    username, password = registered_user
+
     response = requests.post(
         f"{BASE_URL}/login",
         json={
-            "username": "qa_test2",
-            "password": "123456"
+            "username": username,
+            "password": password
         },
         timeout=5
     )
@@ -40,20 +42,35 @@ def test_login_success():
     )
 
     assert user_response.status_code == 200
-    assert user_response.json()["username"] == "qa_test2"
+    assert user_response.json()["username"] == username
 
 
 @pytest.mark.regression
 @pytest.mark.auth
 @pytest.mark.negative
-@pytest.mark.parametrize("username, password, expected_status", [
-    ("qa_test2", "wrong_password", 401),
-    ("unknown_user_999", "123456", 401),
-    ("qa_test2", "", 401),
-    ("", "123456", 401),
-    ("", "", 401)
+@pytest.mark.parametrize("username_type, password, expected_status", [
+    ("registered", "wrong_password", 401),
+    ("unknown", None, 401),
+    ("registered", "", 401),
+    ("empty", None, 401),
+    ("empty", "", 401)
 ])
-def test_login_invalid_credentials(username, password, expected_status):
+def test_login_invalid_credentials(
+    registered_user, username_type, password, expected_status
+):
+    registered_username, registered_password = registered_user
+
+    usernames = {
+        "registered": registered_username,
+        "unknown": f"unknown_{registered_username}",
+        "empty": ""
+    }
+
+    username = usernames[username_type]
+
+    if password is None:
+        password = registered_password
+
     response = requests.post(
         f"{BASE_URL}/login",
         json={
@@ -74,7 +91,9 @@ def test_login_invalid_credentials(username, password, expected_status):
 @pytest.mark.smoke
 @pytest.mark.regression
 @pytest.mark.auth
-def test_get_current_user(access_token):
+def test_get_current_user(access_token, registered_user):
+    username, _ = registered_user
+
     response = requests.get(
         f"{BASE_URL}/users/me",
         headers={
@@ -87,7 +106,7 @@ def test_get_current_user(access_token):
 
     data = response.json()
 
-    assert data["username"] == "qa_test2"
+    assert data["username"] == username
     assert isinstance(data["id"], int)
 
 

@@ -7,16 +7,17 @@ BASE_URL = "http://127.0.0.1:8000"
 logger = logging.getLogger(__name__)
 
 
-def test_user_exists(db_connection):
+def test_user_exists(db_connection, registered_user):
+    username, _ = registered_user
 
     user = db_connection.execute(
         "SELECT id, username, password_hash, role FROM users WHERE username = ?",
-        ("qa_test2",)
+        (username,)
     ).fetchone()
 
     assert user is not None
     assert isinstance(user[0], int)
-    assert user[1] == "qa_test2"
+    assert user[1] == username
     assert user[2].startswith("$argon2id$")
     assert user[3] == "user"
 
