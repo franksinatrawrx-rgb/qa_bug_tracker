@@ -3,9 +3,19 @@ name: QA Bug Tracker CI
 
 on: push
 
+
+
+ 
 jobs:
   first-job:
     runs-on: ubuntu-latest
+
+  
+
+    env:
+      JWT_SECRET_KEY: "ci-test-only-key-not-for-production-2026"
+
+       
 
     steps:
       - name: Checkout repository
@@ -25,3 +35,9 @@ jobs:
         run:  python db_setup.py
       - name: Check database file
         run:   ls -la
+      - name: Start API server
+        run: python -m uvicorn api:app --port 8000 &
+      - name: test health api
+        run:  curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/health
+      - name: Go GO Go
+        run:   python -m pytest
